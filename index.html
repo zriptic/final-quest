@@ -269,21 +269,15 @@ function addXP(n){const b=lvl(S.xp).i;S.xp+=n;save();paintTop();if(lvl(S.xp).i>b
 /* ============ modal + cheat sheet ============ */
 function modal(html){$('#mbody').innerHTML=html;$('#modal').classList.remove('hidden')}
 function closeModal(){$('#modal').classList.add('hidden')}
-const CHEAT=`<h2>📖 Cheat sheet</h2><p style="color:var(--mute);font-size:13px;margin:0 0 8px">The equations you need for this game. The AP Physics 1 sheet your teacher links for the final has most of them, so open it and check what it gives you and what you have to memorize. Either way, know <i>when</i> to use each.</p><table>
-<tr><td>Motion</td><td>constant v: <b>Δx = vt</b> · constant a: <b>v = v₀ + at</b> · <b>Δx = v₀t + ½at²</b> · <b>v² = v₀² + 2aΔx</b></td></tr>
-<tr><td>Free fall</td><td>a = 9.8 m/s² <b>down</b> the whole way (even at the top, where v = 0)</td></tr>
-<tr><td>Projectile</td><td>x: constant v · y: a = g · vₓ = v cosθ, v_y = v sinθ · time from the <b>vertical</b> part · level ground: R = v² sin2θ/g, max at 45°</td></tr>
-<tr><td>Newton</td><td><b>ΣF = ma</b> · weight <b>mg</b> · 3rd law pairs act on <i>different</i> objects (N and mg are not a pair)</td></tr>
-<tr><td>Friction / ramp</td><td>f<sub>k</sub> = μN · f<sub>s</sub> ≤ μ<sub>s</sub>N · along <b>mg sinθ</b> · ⟂ <b>mg cosθ</b> = N · a = g(sinθ − μcosθ)</td></tr>
-<tr><td>Elevator</td><td>up = + : <b>N = m(g + a)</b></td></tr>
-<tr><td>Connected</td><td>same a · FBD each object · add equations so T cancels</td></tr>
-<tr><td>Circular</td><td><b>a<sub>c</sub> = v²/r</b> toward the center · F<sub>c</sub> = mv²/r (a <i>net</i> force) · v = 2πr/T · a = 4π²r/T² · banked, no friction: <b>tanθ = v²/(rg)</b> · loop top N + mg = mv²/r · bottom N − mg = mv²/r · min speed at top √(gr)</td></tr>
-<tr><td>Gravity</td><td><b>F = Gm₁m₂/r²</b> · g = GM/r² · orbit v = √(GM/r), T = 2π√(r³/GM) (so r³ = GMT²/(4π²)) · r is center to center</td></tr>
-<tr><td>Work</td><td><b>W = F d cosθ</b> (J = N·m) · W<sub>net</sub> = ΔK · area under F–x · ⟂ force → 0 · friction → negative</td></tr>
-<tr><td>Energy</td><td><b>K = ½mv²</b> · <b>U<sub>g</sub> = mgΔy</b> · <b>U<sub>s</sub> = ½kx²</b> · F<sub>s</sub> = kx · K<sub>i</sub>+U<sub>i</sub> = K<sub>f</sub>+U<sub>f</sub> + W<sub>friction</sub> (f·d = heat)</td></tr>
-<tr><td>Power</td><td><b>P = W/t = ΔE/t = Fv</b> (W = J/s) · 1 hp = 746 W</td></tr>
-<tr><td>Momentum</td><td><b>p = mv</b> (vector) · impulse <b>J = Δp = FΔt</b> · area under F–t · signs for bounces!</td></tr>
-<tr><td>Collisions</td><td>Σp before = Σp after (always). Sticky: K lost. Bouncy (elastic): K kept. 2-D: x and y separately.</td></tr>
+const CHEAT=`<h2>📖 Cheat sheet</h2><p style="color:var(--mute);font-size:13px;margin:0 0 8px">✅ = given on the AP Physics 1 formula sheet your teacher links for the final. 🧠 = NOT on it, so know it or derive it. Your teacher’s notes: masses and radii of the Earth, Moon and Sun are given in the problem, and you must be able to <i>derive</i> a<sub>c</sub> = 4π²r/T² (not just memorize it).</p><table>
+<tr><td>Motion</td><td>✅ <b>v = v₀ + at</b> · <b>Δx = v₀t + ½at²</b> · <b>v² = v₀² + 2aΔx</b><br>🧠 constant v: Δx = vt · free fall: a = 9.8 m/s² down, always · projectile: vₓ = v cosθ, v_y = v sinθ, time from the vertical part</td></tr>
+<tr><td>Newton</td><td>✅ <b>F<sub>net</sub> = ma</b> · |f| ≤ μN · F<sub>s</sub> = −kΔx<br>🧠 weight = mg · ramp: along mg sinθ, ⟂ mg cosθ = N · elevator N = m(g + a) · 3rd-law pairs act on <i>different</i> objects · connected objects: same a, add the equations</td></tr>
+<tr><td>Circular</td><td>✅ <b>a<sub>c</sub> = v²/r</b> (toward the center)<br>🧠 a<sub>c</sub> = 4π²r/T² (derive: v = 2πr/T ⇒ v² = 4π²r²/T²) · F<sub>c</sub> = mv²/r is the <i>net</i> force · loop top N + mg = mv²/r, bottom N − mg = mv²/r · slowest speed at the top √(gr) · banked, no friction: tanθ = v²/(rg) (know the steps)</td></tr>
+<tr><td>Gravity</td><td>✅ <b>|F<sub>g</sub>| = Gm₁m₂/r²</b> · G = 6.67×10⁻¹¹ · g = 9.8 m/s² = 9.8 N/kg<br>🧠 g = GM/r² · orbit: GMm/r² = mv²/r ⇒ v = √(GM/r), T = 2π√(r³/GM), r³ = GMT²/(4π²) · r is center to center</td></tr>
+<tr><td>Work &amp; power</td><td>✅ <b>W = F∥d = Fd cosθ</b> · <b>ΔK = ΣW</b> · <b>P = W/Δt = ΔE/Δt</b> · P = Fv cosθ<br>🧠 area under F–x = work · ⟂ force → 0 · friction → negative · 1 hp = 746 W</td></tr>
+<tr><td>Energy</td><td>✅ <b>K = ½mv²</b> · <b>ΔU<sub>g</sub> = mgΔy</b> · <b>U<sub>s</sub> = ½k(Δx)²</b><br>🧠 the setup: K<sub>i</sub> + U<sub>i</sub> = K<sub>f</sub> + U<sub>f</sub> + W<sub>friction</sub> (f·d = heat)</td></tr>
+<tr><td>Momentum</td><td>✅ <b>p = mv</b> · <b>J = F<sub>avg</sub>Δt = Δp</b> · F<sub>net</sub> = Δp/Δt<br>🧠 Σp before = Σp after (all collisions) · sticky: K lost · bouncy: K kept · 2-D: x and y separately · signs for bounces</td></tr>
+<tr><td>Trig table</td><td>✅ sin, cos, tan given for 30°, 37°, 45°, 53°, 60° (3-4-5 triangle: sin37° = 3/5, cos37° = 4/5)</td></tr>
 <tr><td>Which tool?</td><td>same object → <b>energy</b> · object changes (stick/split/bounce) → <b>momentum</b> · spring → <b>energy</b> · info on ONE object + contact time → <b>impulse</b></td></tr>
 </table>`;
 /* ============ numeric question generators ============ */
@@ -700,7 +694,8 @@ const PAST=[
  tf('An elevator rising at a constant 3 m/s makes the scale read more than your weight.',false,'Constant velocity ⇒ a = 0 ⇒ N = mg. Only <b>acceleration</b> matters.'),
  mc('Two blocks hang over a pulley and m₂ &gt; m₁. The rope tension is…',['between m₁g and m₂g','equal to m₂g','equal to (m₁ + m₂)g','zero'],'The heavy side accelerates down (T &lt; m₂g) and the light side accelerates up (T &gt; m₁g).'),
  mc('Blocks tied together by a taut rope always have the same…',['acceleration magnitude','mass','weight','kinetic energy'],'If the rope stays taut they move together, so the same a.'),
- mc('Treating both blocks of a pulley system as ONE system gives you…',['the acceleration (tension is internal and cancels)','the tension only','nothing useful','the friction'],'Internal forces cancel in the system view. For T you must isolate one block.')
+ mc('Treating both blocks of a pulley system as ONE system gives you…',['the acceleration (tension is internal and cancels)','the tension only','nothing useful','the friction'],'Internal forces cancel in the system view. For T you must isolate one block.'),
+ mc('The AP sheet’s trig table gives exact values for 37° and 53° (the 3-4-5 triangle). What is cos 37°?',['4/5','3/5','3/4','√3/2'],'In a 3-4-5 triangle with the 37° angle opposite the side of 3: sin37° = 3/5, cos37° = 4/5, tan37° = 3/4. The sheet lists these, so you don’t need a calculator for them.','AP formula sheet')
 ]},
 {id:'k5',sec:'past',name:'Circular Cove',emoji:'🎡',color:'#b69cff',blurb:'centripetal force · loops · curves',n:10,lesson:[
  '🎡 Constant speed in a circle still means <b>acceleration</b> (the direction keeps changing): <b>a<sub>c</sub> = v²/r</b>, pointing to the <b>center</b>.',
@@ -723,7 +718,9 @@ const PAST=[
  mc('At the very top of a loop, at the minimum speed that keeps the car on the track, the normal force is…',['zero','equal to mg','equal to mv²/r','larger than mg'],'At the minimum speed gravity alone supplies the centripetal force: mg = mv²/r, so N = 0.'),
  mc('You double your speed around a flat curve of the same radius. The friction force you need becomes…',['4 times as big','2 times as big','the same','half as big'],'F = mv²/r: v doubled → F × 4.'),
  mc('A ball is whirled on a string and then the string breaks. The ball moves…',['in a straight line tangent to the circle','outward along the radius','in a bigger circle','back toward the center'],'No more net force → it keeps the velocity it had at that instant (tangent).'),
- mc('Which of these is NOT a real force?',['Centrifugal force','Tension','Friction','Normal force'],'“Centrifugal force” is just inertia seen from inside a turning frame. Tension, friction and N are real contact forces.')
+ mc('Which of these is NOT a real force?',['Centrifugal force','Tension','Friction','Normal force'],'“Centrifugal force” is just inertia seen from inside a turning frame. Tension, friction and N are real contact forces.'),
+ mc('Starting from a_c = v²/r, which steps give the centripetal acceleration in terms of the PERIOD T? (Your teacher says you must be able to do this derivation.)',['v = 2πr/T, so v² = 4π²r²/T², and a_c = v²/r = 4π²r/T²','v = rT, so a_c = rT²','v = T/(2πr), so a_c = T²/(4π²r³)','a_c = 2πr/T with no squaring'],'Speed around a circle is circumference ÷ period: v = 2πr/T. Square it (v² = 4π²r²/T²) and divide by r: a_c = 4π²r/T². This version is NOT on the AP sheet, but the derivation takes three lines.','Math guide key'),
+ mc('Which circular-motion equation is GIVEN on the AP Physics 1 formula sheet?',['a_c = v²/r','a_c = 4π²r/T²','tanθ = v²/(rg) for a banked curve','v = √(gr) for the top of a loop'],'The sheet gives a_c = v²/r (and F_net = ma). The period version, the banking angle and the loop speed all have to be derived from those.','AP formula sheet')
 ]},
 {id:'k7',sec:'past',name:'Banking Bay',emoji:'🏁',color:'#5ee0c2',blurb:'banked curves · vertical circles · tetherball',n:10,lesson:[
  '🏁 <b>Banked curves:</b> tilt the road and the normal force gets a horizontal part that points to the center, so less (or no) friction is needed. N sinθ = mv²/r and N cosθ = mg ⇒ <b>tanθ = v²/(rg)</b>. The mass cancels. Your teacher says to know the <i>steps</i>, not just the formula.',
@@ -779,7 +776,10 @@ const PAST=[
  mc('How fast must something move sideways just above Earth’s surface to orbit?',['about 8 km/s','about 8 m/s','about 800 m/s','about 80 km/s'],'In 1 s it falls 4.9 m, and the Earth’s surface curves away 4.9 m over about 8 km of sideways travel. So ~8 km/s keeps it falling around the Earth.','Gravity in Space video'),
  mc('A cannonball is fired STRAIGHT UP at 8 km/s. Does it go into orbit?',['No: it goes up, stops and falls back. Orbit needs sideways (tangential) speed','Yes','Yes, but a much bigger orbit','Only if there’s no air'],'Orbit needs tangential speed. Going straight up the ball just decelerates, stops and falls back down.','Gravity in Space video'),
  tf('A satellite in orbit is in free fall.',true,'Yes: only gravity acts on it, and it keeps “falling around” the Earth. That is also why astronauts feel weightless.','Gravity in Space video'),
- mc('The Moon’s acceleration toward Earth is about 1/3600 of g at Earth’s surface. That is because the Moon is about…',['60 times farther from Earth’s center (60² = 3600)','3600 times farther away','60 times less massive','3600 times less massive'],'Inverse-square law: 60 times the distance gives 1/60² = 1/3600 the acceleration. This is what Newton noticed.','Intro Gravity video')
+ mc('The Moon’s acceleration toward Earth is about 1/3600 of g at Earth’s surface. That is because the Moon is about…',['60 times farther from Earth’s center (60² = 3600)','3600 times farther away','60 times less massive','3600 times less massive'],'Inverse-square law: 60 times the distance gives 1/60² = 1/3600 the acceleration. This is what Newton noticed.','Intro Gravity video'),
+ mc('For a satellite in a circular orbit, which equation do you start with to find its speed?',['GMm/r² = mv²/r (gravity is the centripetal force)','GMm/r = mv²','mg = mv²/r with g = 9.8 everywhere','GMm/r² = mv'],'Sum the forces toward the center: the only force is gravity, F_g = Gm₁m₂/r² (on the sheet), and F_net = ma_c = mv²/r. The satellite’s mass cancels, which gives v = √(GM/r).','Math guide key'),
+ mc('Which of these is NOT given on the AP Physics 1 formula sheet?',['v = √(GM/r) for orbital speed','|F_g| = Gm₁m₂/r²','a_c = v²/r','F_net = ma'],'The sheet gives Newton’s law of gravitation and a_c = v²/r. The orbital-speed result comes from combining them, so you derive it. G and g (9.8) are in the sheet’s constants table.','AP formula sheet'),
+ mc('Your teacher says the masses and radii of the Earth, Moon and Sun…',['will be given in the problem, so you don’t memorize them','must be memorized','are on the formula sheet','are never needed'],'From the study guide key: “you do not need to know the mass or radius of the Earth, Moon, Sun, etc. It will be given in the problem.” (The sheet does list G and g.)','Math guide key')
 ]}
 ];
 /* ---------- UNIT 4: work, energy, power, momentum (half the final) ---------- */
@@ -829,7 +829,8 @@ const U4=[
  mc('A box slides to a stop on a rough floor. Where did its kinetic energy go?',['into thermal energy (heat) in the box and floor','it vanished','into potential energy','into momentum'],'Friction work becomes internal (thermal) energy. Total energy is conserved, but not as mechanical energy.'),
  mc('A box slides down a ROUGH ramp from rest. At the bottom its kinetic energy compared with the potential energy it lost is…',['less (the missing energy became heat)','equal','more','zero'],'K_f = ΔU_lost − W_friction, so K_f &lt; the potential energy lost.'),
  mc('A ball is dropped from rest. As it falls (no air), on an energy bar chart the U bar ____ and the K bar ____.',['shrinks … grows by the same amount (total constant)','grows … shrinks','shrinks … stays zero','stays … grows'],'ΔU = −ΔK when only gravity does work: the total bar stays the same height.','Mis-Concept #9'),
- mc('A roller coaster’s tallest point is its first hill. Ignoring friction, the car can…',['never rise higher than the first hill’s height','climb a taller hill later','gain energy on every loop','stop only at the bottom'],'Total energy can’t increase, so K + U at any point can’t exceed the starting U.')
+ mc('A roller coaster’s tallest point is its first hill. Ignoring friction, the car can…',['never rise higher than the first hill’s height','climb a taller hill later','gain energy on every loop','stop only at the bottom'],'Total energy can’t increase, so K + U at any point can’t exceed the starting U.'),
+ mc('Which of these is NOT given on the AP Physics 1 formula sheet?',['the conservation-of-energy setup: K_i + U_i = K_f + U_f + friction heat','ΔK = ΣW','ΔU_g = mgΔy','U_s = ½k(Δx)²'],'The sheet gives K, ΔK = ΣW, ΔU_g = mgΔy, U_s and power. The conservation setup (and friction work = f·d as heat) is something you write yourself from those ideas.','AP formula sheet')
 ]},
 {id:'u3',sec:'u4',name:'Spring Springs',emoji:'🌀',color:'#2ee6d6',blurb:'U = ½kx² · spring + friction · launches',n:9,lesson:[
  '🌀 Spring force <b>F = kx</b>, spring energy <b>U<sub>s</sub> = ½kx²</b>. x = the <b>stretch or squeeze</b> from the relaxed length (not the total length!). k is in N/m: stiffer spring = bigger k.',
