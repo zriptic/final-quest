@@ -153,6 +153,44 @@ canvas.sky{width:100%;height:auto;border-radius:16px;border:1px solid var(--line
 .seg{display:flex;gap:8px;margin:10px 0}
 .seg .btn{flex:1}.seg .btn.on{background:linear-gradient(180deg,#4cc9f0,#2b9fc9);color:#04222d;border-color:#9be4fb}
 @media (max-width:520px){.rep .rrow{grid-template-columns:100px 1fr 46px}}
+
+/* ---- map to the final boss ---- */
+.next{background:linear-gradient(160deg,#4a3d0c,#2a2000);border:2px solid var(--accent);border-radius:22px;padding:18px;margin:6px 0 18px;box-shadow:0 0 0 4px rgba(255,210,63,.12)}
+.next .lbl{font-size:12px;font-weight:900;letter-spacing:1.2px;color:var(--accent)}
+.next h2{margin:6px 0 6px;font-size:26px;line-height:1.15}
+.next p{margin:0 0 14px;color:#efe9cc;line-height:1.45;font-size:16px}
+.next .btn.big{width:100%;text-align:center;font-size:19px;align-items:center}
+.next .prog{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:#d8d2b4}
+.next .prog .bar{height:10px}
+.next .skip{margin-top:12px;font-size:13px;color:#d8d2b4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.howto{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 6px}
+.howto b{color:var(--ink)}
+.map{position:relative;margin:6px 0 14px;margin-left:22px;padding-left:36px;border-left:4px dashed var(--line)}
+.zonehead{position:relative;margin:22px 0 10px;padding:2px 0}
+.zonehead:first-child{margin-top:4px}
+.zonehead:before{content:"";position:absolute;left:-49px;top:5px;width:18px;height:18px;transform:rotate(45deg);background:var(--accent);border-radius:4px}
+.zonehead b{display:block;font-size:18px}
+.zonehead small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.zonehead.gate:before{background:var(--red)}
+.stop{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;transition:transform .1s,border-color .12s,background .12s}
+.stop:hover{transform:translateX(3px);border-color:var(--accent)}
+.stop .dot{position:absolute;left:-55px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;background:#10143a;border:3px solid var(--line);color:var(--mute)}
+.stop .em{font-size:28px;flex:none}
+.stop .tx{flex:1;min-width:0}
+.stop .tx b{display:block;font-size:16px;line-height:1.2}
+.stop .tx .sub{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.3}
+.stop .st{flex:none;font-size:13px;white-space:nowrap;text-align:right;color:var(--accent);font-weight:800}
+.stop.done{background:#10382b;border-color:#2c8f6a}
+.stop.done .dot{background:var(--good);border-color:#a5f5cf;color:#053b27}
+.stop.next{border-color:var(--accent);background:#3a3210;box-shadow:0 0 0 4px rgba(255,210,63,.16)}
+.stop.next .dot{background:var(--accent);border-color:#fff3b0;color:#241a00;animation:pulse 1.6s ease-in-out infinite}
+.stop .here{display:inline-block;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.8px;background:var(--accent);color:#241a00;border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.stop.gate{border-style:dashed}
+.stop.gate .tx b{font-size:17px}
+.stop.gate:not(.done){border-color:#7a4a8f}
+@keyframes pulse{50%{transform:translateY(-50%) scale(1.14);box-shadow:0 0 0 7px rgba(255,210,63,.22)}}
+@media (prefers-reduced-motion:reduce){.stop.next .dot{animation:none}}
+@media (max-width:520px){.next h2{font-size:23px}.stop .st{font-size:12px}}
 </style>
 </head>
 <body>
@@ -181,8 +219,8 @@ const view=$('#view');
 
 /* ============ save ============ */
 const KEY='finalQuest.v1';
-let S={xp:0,stars:{},best:{blitz:0},sound:false,acc:{},mock:{best:0,last:0,n:0}};
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.xp=+o.xp||0;S.stars=o.stars||{};S.best=Object.assign({blitz:0},o.best);S.sound=!!o.sound;S.acc=o.acc||{};S.mock=Object.assign({best:0,last:0,n:0},o.mock)}}catch(e){}
+let S={xp:0,stars:{},best:{blitz:0},sound:false,acc:{},mock:{best:0,last:0,n:0},seen:{cheat:false}};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.xp=+o.xp||0;S.stars=o.stars||{};S.best=Object.assign({blitz:0},o.best);S.sound=!!o.sound;S.acc=o.acc||{};S.mock=Object.assign({best:0,last:0,n:0},o.mock);S.seen=Object.assign({cheat:false},o.seen)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function track(wid,ok){if(!wid)return;const a=S.acc[wid]||(S.acc[wid]={ok:0,n:0});a.n++;if(ok)a.ok++;}
 
@@ -950,7 +988,7 @@ function nextQ(){
 }
 function hudInner(){
   const pct=run.done/run.total;
-  return `<button class="x" data-act="home" title="Quit to menu">✕</button><div class="bar"><i style="transform:scaleX(${pct})"></i></div>`+
+  return `<button class="x" data-act="home" title="Back to the map">✕</button><div class="bar"><i style="transform:scaleX(${pct})"></i></div>`+
     (run.noRetry?`<div class="pill">Q ${Math.min(run.done+1,run.total)}/${run.total}</div>`:`<div class="pill">🔥 ${run.streak}</div>`)+
     (run.hearts!=null?`<div class="pill">${'❤️'.repeat(Math.max(0,run.hearts))}${'🖤'.repeat(Math.max(0,3-run.hearts))}</div>`:`<div class="pill">❌ ${run.mistakes}</div>`);
 }
@@ -1325,22 +1363,63 @@ function finalCountdown(){
   }catch(e){}
   return '';
 }
+/* ---- the map: one clear order from the first stop to the final boss ---- */
+const ZONES=[
+ {title:'Zone 1 · Motion',sub:'Unit 1 · half the final is Units 1–3',emoji:'🏔️',ids:['k1','k2']},
+ {title:'Zone 2 · Forces',sub:'Unit 2',emoji:'🍎',ids:['k3','k4']},
+ {title:'Zone 3 · Circles & Gravity',sub:'Unit 3',emoji:'🎡',ids:['k5','k7','k6']},
+ {title:'Zone 4 · Energy',sub:'Unit 4 · the other half of the final',emoji:'🎢',ids:['u1','u2','u3']},
+ {title:'Zone 5 · Momentum',sub:'Unit 4',emoji:'💥',ids:['u4','u5','u6']}
+];
+const STEPS=[{type:'cheat',zone:'start'}];
+ZONES.forEach(z=>z.ids.forEach(id=>STEPS.push({type:'world',id,zone:z})));
+STEPS.push({type:'mock',zone:'gate'},{type:'boss',zone:'gate'});
+const stepDone=s=>s.type==='cheat'?!!S.seen.cheat:s.type==='world'?(S.stars[s.id]||0)>0:s.type==='mock'?S.mock.n>0:(S.stars.boss||0)>0;
+const stepEmoji=s=>s.type==='cheat'?'📖':s.type==='mock'?'📝':s.type==='boss'?'👑':worldOf(s.id).emoji;
+const stepName=s=>s.type==='cheat'?'Skim the cheat sheet':s.type==='mock'?'Dress rehearsal: Mock Final':s.type==='boss'?'FINAL BOSS: The Final Exam':worldOf(s.id).name;
+const stepSub=s=>s.type==='cheat'?'Every formula on one page · 1 minute':s.type==='mock'?'24 questions, half Unit 4 and half older. Shows what to fix.':s.type==='boss'?'10 mixed questions, 3 hearts. Beat it and you’re ready.':`${worldOf(s.id).blurb} · ${worldOf(s.id).n} questions`;
+const stepAttr=s=>s.type==='world'?`data-world="${s.id}"`:`data-act="${s.type}"`;
+const stepGo=s=>s.type==='cheat'?'Open the cheat sheet ▶':s.type==='mock'?'Start the Mock Final ▶':s.type==='boss'?'Fight the Final Boss ▶':'Go to this stop ▶';
+const stepWhy=s=>s.type==='cheat'?'Skim the formulas first. You will use them at every stop. It takes about a minute.':s.type==='mock'?'This is the dress rehearsal. It scores you topic by topic and tells you what to drill before the boss.':s.type==='boss'?'The last fight: 10 mixed questions and 3 hearts. Beat it and you’re ready for the real thing.':`A 20-second refresher, then ${worldOf(s.id).n} quick questions. Wrong answers come back so they stick. ${worldOf(s.id).blurb}.`;
+function nextStepAfter(cur){
+  let idx=cur?STEPS.findIndex(s=>s.type===cur.type&&(s.type!=='world'||s.id===cur.id)):-1;
+  for(let k=idx+1;k<STEPS.length;k++)if(!stepDone(STEPS[k]))return STEPS[k];
+  return STEPS.find(s=>!stepDone(s))||null;
+}
+function stepHTML(s,i,ni){
+  const done=stepDone(s),isNext=i===ni;
+  const st=s.type==='world'?stars(S.stars[s.id]||0):s.type==='mock'?(S.mock.n?`${S.mock.last}%`:''):s.type==='boss'?(S.stars.boss?stars(S.stars.boss):''):'';
+  const cls='stop'+(done?' done':'')+(isNext?' next':'')+((s.type==='mock'||s.type==='boss')?' gate':'');
+  return `<button class="${cls}" ${stepAttr(s)}><span class="dot">${done?'✓':i+1}</span><span class="em">${stepEmoji(s)}</span><span class="tx">${isNext?'<i class="here">▶ YOU ARE HERE</i>':''}<b>${stepName(s)}</b><span class="sub">${stepSub(s)}</span></span><span class="st">${st}</span></button>`;
+}
 function home(){
   run=null;blitz=null;
-  const wk=weakWorlds(),cd=finalCountdown();
-  const card=w=>`<button class="wcard" style="--c:${w.color}" data-world="${w.id}"><div class="em">${w.emoji}</div><h3>${w.name}</h3><p>${w.blurb}</p><div class="st">${stars(S.stars[w.id]||0)}</div></button>`;
-  H(`<section class="hero"><div class="mascot">🎓</div><div><h1>Final Quest</h1><p>AP Physics 1 · Semester 1 final. Half the exam is Unit 4 (work, energy, momentum) and half is Units 1–3. Short rounds, instant feedback.</p>${cd?`<span class="countdown">${cd}</span>`:''}</div></section>
-  <section class="quick"><button class="btn big primary" data-act="mock">📝 Mock Final<small>24 questions · half Unit 4, half older · score report</small></button><button class="btn big" data-act="quick">🎲 Quick 5<small>5 random questions · ~1 min</small></button><button class="btn big" data-act="blitz">⚡ Blitz<small>60 s true/false &amp; MCQ · best ${S.best.blitz}</small></button><button class="btn big" data-act="boss">👑 Boss fight<small>The Final Exam · ${S.stars.boss?stars(S.stars.boss):'3 hearts, 10 questions'}</small></button></section>
-  ${wk.length?`<div class="weak"><b>🎯 Your weak spots</b> <span style="color:var(--mute);font-size:13px">(from your answers so far)</span><div class="wk">${wk.slice(0,4).map(x=>`<button class="chipbtn" data-world="${x.w.id}">${x.w.emoji} ${x.w.name} · ${Math.round(x.p*100)}%</button>`).join('')}<button class="btn sm primary" data-act="weak">Drill them ▶</button></div></div>`:`<div class="weak" style="color:var(--mute);font-size:14px">🎯 Play a few rounds and I’ll point out your weak spots here, then you can drill just those.${S.mock.n?` · Last mock: <b>${S.mock.last}%</b> (best ${S.mock.best}%)`:''}</div>`}
-  ${wk.length&&S.mock.n?`<p style="color:var(--mute);font-size:13px;margin:-6px 0 10px">Last mock final: <b style="color:var(--accent)">${S.mock.last}%</b> · best ${S.mock.best}%</p>`:''}
-  <div class="sechead"><h2>Unit 4 · Work, Energy &amp; Momentum</h2><span class="half">HALF THE FINAL</span></div>
-  <section class="grid">${U4.map(card).join('')}</section>
-  <div class="sechead"><h2>Units 1–3 · Motion, Forces, Circles &amp; Gravity</h2><span class="half">THE OTHER HALF</span></div>
-  <section class="grid">${PAST.map(card).join('')}</section>
+  const wk=weakWorlds(),cd=finalCountdown(),ni=STEPS.findIndex(s=>!stepDone(s)),total=STEPS.length,doneN=STEPS.filter(stepDone).length,nx=ni>=0?STEPS[ni]:null;
+  let rows='',last=null;
+  STEPS.forEach((s,i)=>{
+    if(s.zone!==last){
+      last=s.zone;
+      if(s.zone==='start')rows+=`<div class="zonehead"><b>🚩 START HERE</b><small>One minute, then the real stops begin.</small></div>`;
+      else if(s.zone==='gate')rows+=`<div class="zonehead gate"><b>🏁 THE BOSS GATE</b><small>Rehearse first, then fight.</small></div>`;
+      else{const zd=s.zone.ids.filter(id=>(S.stars[id]||0)>0).length;rows+=`<div class="zonehead"><b>${s.zone.emoji} ${s.zone.title}</b><small>${s.zone.sub} · ${zd}/${s.zone.ids.length} done</small></div>`}
+    }
+    rows+=stepHTML(s,i,ni);
+  });
+  const card=nx?`<section class="next"><div class="lbl">YOUR NEXT STEP · ${ni+1} OF ${total}</div><h2>${stepEmoji(nx)} ${stepName(nx)}</h2><p>${stepWhy(nx)}</p><button class="btn big primary" ${stepAttr(nx)}>${stepGo(nx)}</button><div class="prog"><div class="bar"><i style="transform:scaleX(${doneN/total})"></i></div><span>${doneN} of ${total} done</span></div>${nx.type==='mock'||nx.type==='boss'?'':`<div class="skip">Short on time? <button class="chipbtn" data-act="mock">Skip to the Mock Final</button> then drill whatever it flags.</div>`}</section>`
+   :`<section class="next"><div class="lbl">MAP COMPLETE</div><h2>🏆 You cleared every step</h2><p>Nothing left to unlock. Take the Mock Final again for a fresh score, or replay any stop that got only 1 or 2 stars.</p><button class="btn big primary" data-act="mock">Take the Mock Final again ▶</button></section>`;
+  H(`<section class="hero"><div class="mascot">🎓</div><div><h1>Final Quest</h1><p>Your AP Physics 1 final: half Unit 4 (work, energy, momentum), half Units 1–3. Follow the map from the top to the Final Boss.</p>${cd?`<span class="countdown">${cd}</span>`:''}</div></section>
+  ${card}
+  <p class="howto"><b>How it works:</b> go down the numbered map, <b>1 → ${total}</b>. Each stop is a 20-second refresher plus a short round. Stars show how well you did (aim for 2 or 3). You can jump to any stop, but the order builds on itself.</p>
+  <section class="map">${rows}</section>
+  <div class="sechead"><h2>Extras</h2><span>any time, not part of the map</span></div>
+  <section class="quick"><button class="btn big" data-act="quick">🎲 Quick 5<small>5 random questions · ~1 min</small></button><button class="btn big" data-act="blitz">⚡ Blitz<small>60 s true/false &amp; MCQ · best ${S.best.blitz}</small></button><button class="btn big" data-act="weak">🎯 Weak-spot drill<small>${wk.length?'drills the topics you keep missing':'unlocks after a few rounds'}</small></button></section>
+  ${wk.length?`<div class="weak"><b>🎯 Your weak spots</b> <span style="color:var(--mute);font-size:13px">(from your answers so far)</span><div class="wk">${wk.slice(0,4).map(x=>`<button class="chipbtn" data-world="${x.w.id}">${x.w.emoji} ${x.w.name} · ${Math.round(x.p*100)}%</button>`).join('')}</div></div>`:''}
+  ${S.mock.n?`<p style="color:var(--mute);font-size:13px;margin:0 0 10px">Last mock final: <b style="color:var(--accent)">${S.mock.last}%</b> · best ${S.mock.best}%</p>`:''}
   <p class="foot">Built from your Canvas agenda, the teacher’s Semester 1 study guides, the unit worksheets and the lecture videos. 📝 tags show which item a question is based on. Progress is saved in this browser. 📖 cheat sheet is always one tap away.</p>`);
 }
 function lesson(w){
-  H(`<div class="card lesson"><span class="tag" style="background:${w.color}">${w.emoji} ${w.name}</span><h2 class="qt">20-second refresher</h2><ul>${w.lesson.map(l=>`<li>${l}</li>`).join('')}</ul><div class="row"><button class="btn primary" id="go">Let’s go ▶</button><button class="btn ghost" data-act="home">← Back</button></div></div>`);
+  const sn=STEPS.findIndex(s=>s.type==='world'&&s.id===w.id)+1;
+  H(`<div class="card lesson"><span class="tag" style="background:${w.color}">${w.emoji} ${w.name}</span><span class="tag sec">Step ${sn} of ${STEPS.length}</span><h2 class="qt">20-second refresher</h2><ul>${w.lesson.map(l=>`<li>${l}</li>`).join('')}</ul><div class="row"><button class="btn primary" id="go">Let’s go ▶</button><button class="btn ghost" data-act="home">← Back</button></div></div>`);
   $('#go').onclick=()=>startRun({kind:'world',world:w,queue:buildQueue(w)});
   $('#go').focus();
 }
@@ -1391,11 +1470,12 @@ function endRun(win){
   save();if(win&&st>=2&&k!=='mock'){confetti(150);sfx.win()}
   const seen=new Set(),mist=run.missed.filter(q=>{const key=q.def.k+(q.q||q.id||(q.mission&&q.mission.text)||'');if(seen.has(key))return false;seen.add(key);return true});
   const strip=s=>String(s).replace(/<br>/g,' ').replace(/<small[\s\S]*?<\/small>/g,'');
-  const nextW=k==='world'?WORLDS[WORLDS.findIndex(w=>w.id===run.world.id)+1]:null;
+  const ns=nextStepAfter(k==='world'?{type:'world',id:run.world.id}:k==='mock'?{type:'mock'}:k==='boss'?{type:'boss'}:null);
   const again=k==='world'?`<button class="btn" data-world="${run.world.id}">↻ Replay</button>`:k==='boss'?`<button class="btn" data-act="boss">↻ Rematch</button>`:k==='mock'?`<button class="btn" data-act="mock">↻ New mock</button>`:k==='weak'?`<button class="btn" data-act="weak">↻ Again</button>`:`<button class="btn" data-act="quick">↻ Again</button>`;
   H(`<div class="card center"><h2 class="qt" style="margin-top:0">${title}</h2>${st?`<div class="stars">${stars(st)}</div>`:''}<div class="stats"><div class="stat"><b>+${run.gain}</b><span>XP earned</span></div><div class="stat"><b>${run.firstTry}/${run.log.length}</b><span>first-try correct</span></div><div class="stat"><b>🔥 ${run.best}</b><span>best streak</span></div></div>${extra}
   ${mist.length?`<div style="text-align:left"><b>${k==='mock'?'Review what you missed:':'What tripped you up:'}</b><ul class="missed">${mist.map(q=>`<li>${q.k==='fbd'?FBD[q.id].title:q.k==='sim'?strip(q.mission.text):strip(q.q)}<small>💡 ${strip(q.k==='fbd'?FBD[q.id].tip:q.k==='sim'?q.mission.why||'':q.why)}</small></li>`).join('')}</ul></div>`:'<p>Flawless. Not one miss. 🤯</p>'}
-  <div class="row">${again}${nextW?`<button class="btn primary" data-world="${nextW.id}">Next: ${nextW.emoji} ${nextW.name} ▶</button>`:''}<button class="btn ghost" data-act="home">Home</button></div></div>`);
+  ${ns?'':'<p style="margin:10px 0 0">🏆 You’ve cleared every step on the map. Replay any stop for more stars, or take the Mock Final again.</p>'}
+  <div class="row">${again}${ns?`<button class="btn primary" ${stepAttr(ns)}>Next on the map: ${stepEmoji(ns)} ${stepName(ns)} ▶</button>`:''}<button class="btn ghost" data-act="home">🗺️ Map</button></div></div>`);
   run=null;
 }
 
@@ -1440,7 +1520,7 @@ function endBlitz(){
   const seen=new Set(),mist=b.missed.filter(q=>{if(seen.has(q.q))return false;seen.add(q.q);return true});
   H(`<div class="card center"><h2 class="qt" style="margin-top:0">⚡ Time’s up!</h2><div style="font-size:54px;font-weight:900;color:var(--accent)">${b.score}</div><p>${newBest?'🏆 NEW BEST!':'Best: '+S.best.blitz} · best combo 🔥 ${b.best} · +${xp} XP</p>
   ${mist.length?`<div style="text-align:left"><b>Review these:</b><ul class="missed">${mist.slice(0,8).map(q=>`<li>${q.q}<small>💡 ${q.why}</small></li>`).join('')}</ul></div>`:''}
-  <div class="row"><button class="btn primary" data-act="blitz">↻ Go again</button><button class="btn ghost" data-act="home">Home</button></div></div>`);
+  <div class="row"><button class="btn primary" data-act="blitz">↻ Go again</button><button class="btn ghost" data-act="home">🗺️ Map</button></div></div>`);
 }
 
 /* ============ events ============ */
@@ -1448,10 +1528,10 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act],[data-world]');if(!t)return;
   if(t.dataset.world){const w=worldOf(t.dataset.world);if(w)lesson(w);return}
   const a=t.dataset.act;
-  if(a==='home')home();else if(a==='quick')startQuick();else if(a==='blitz')startBlitz();else if(a==='boss')startBoss();else if(a==='mock')startMock();else if(a==='weak')startWeak();
+  if(a==='home')home();else if(a==='quick')startQuick();else if(a==='blitz')startBlitz();else if(a==='boss')startBoss();else if(a==='mock')startMock();else if(a==='weak')startWeak();else if(a==='cheat'){S.seen.cheat=true;save();if(!run&&!blitz)home();modal(CHEAT)}
 });
 $('#brand').onclick=home;
-$('#cheat').onclick=()=>modal(CHEAT);
+$('#cheat').onclick=()=>{if(!S.seen.cheat){S.seen.cheat=true;save();if(!run&&!blitz)home()}modal(CHEAT)};
 $('#mclose').onclick=closeModal;
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 $('#snd').onclick=()=>{S.sound=!S.sound;save();paintTop();if(S.sound)sfx.ok()};
